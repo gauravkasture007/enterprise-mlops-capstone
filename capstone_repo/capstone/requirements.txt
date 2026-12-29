@@ -1,0 +1,70 @@
+# Core
+pandas==2.2.2
+numpy==1.26.4
+pyarrow==16.1.0
+scikit-learn==1.5.0
+scipy==1.13.1
+
+# DL / Torch
+torch==2.3.1
+torchvision==0.18.1
+
+# NLP / HuggingFace
+transformers==4.41.2
+datasets==2.19.2
+tokenizers==0.19.1
+sentence-transformers==2.7.0
+
+# CV
+Pillow==10.3.0
+albumentations==1.4.0
+
+# LLM + RAG
+openai==1.30.1
+tiktoken==0.7.0
+qdrant-client==1.8.0
+pgvector==0.2.5
+rank-bm25==0.2.2
+nltk==3.8.1
+
+# Feature store / metrics
+prometheus-client==0.20.0
+opentelemetry-api==1.24.0
+opentelemetry-sdk==1.24.0
+
+# Serving
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+gunicorn==22.0.0
+
+# Streaming / messaging
+confluent-kafka==2.4.0
+pydantic==2.7.1
+pydantic-settings==2.2.1
+
+# DB
+sqlalchemy==2.0.30
+psycopg[binary]==3.1.19
+alembic==1.13.1
+
+# Reliability
+tenacity==8.2.3
+pybreaker==1.2.0
+cachetools==5.3.3
+redis==5.0.4
+
+# Observability
+structlog==24.1.0
+loguru==0.7.2
+
+# Auth
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# Misc
+Faker==25.2.0
+matplotlib==3.9.0
+seaborn==0.13.2
+jupyter==1.0.0
+reportlab==4.1.0
+python-multipart==0.0.9

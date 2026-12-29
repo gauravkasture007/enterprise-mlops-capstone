@@ -1,0 +1,171 @@
+from __future__ import annotations
+
+import json
+import time
+from datetime import datetime, timedelta
+from unittest.mock import Mock
+
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+from prometheus_client import CONTENT_TYPE_LATEST
+from redis.exceptions import ConnectionError as RedisConnectionError
+
+from src.serving import app as serving
+
+
+def assert_ist_timestamp(timestamp):
+    assert datetime.fromisoformat(timestamp).utcoffset() == timedelta(hours=5, minutes=30)
+
+
+@pytest.fixture
+def client(monkeypatch):
+    monkeypatch.setattr(
+        serving, "load_frame", lambda: pd.DataFrame({"region": ["us-east"]})
+    )
+    monkeypatch.setattr(serving, "MODEL_FILES", {})
+    monkeypatch.setattr(serving, "_get_redis_client", lambda: None)
+    with TestClient(serving.app) as test_client:
+        yield test_client
+
+
+def test_healthz_readyz_predict_and_metrics(client):
+    health = client.get("/healthz")
+    assert health.status_code == 200
+    assert health.json()["status"] == "ok"
+    assert health.json()["rows_loaded"] == 1
+    assert_ist_timestamp(health.json()["timestamp"])
+
+    ready = client.get("/readyz")
+    assert ready.status_code == 200
+    assert ready.json()["status"] == "ready"
+    assert_ist_timestamp(ready.json()["timestamp"])
+
+    prediction = client.post(
+        "/v1/predict",
+        headers={"x-trace-id": "test-trace"},
+        json={
+            "user_id": "u_test",
+            "features": {
+                "feature_engagement": 0.5,
+                "feature_purchase_propensity": 0.3,
+                "feature_recency": 0.5,
+            },
+        },
+    )
+    assert prediction.status_code == 200
+    assert prediction.json()["prediction_revenue_above_baseline"] == 0
+    assert prediction.json()["estimated_revenue_usd"] == 1394.0
+    assert prediction.json()["trace_id"] == "test-trace"
+    assert_ist_timestamp(prediction.json()["timestamp"])
+
+    metrics = client.get("/metrics")
+    assert metrics.status_code == 200
+    assert metrics.headers["content-type"].startswith(
+        CONTENT_TYPE_LATEST.split(";")[0]
+    )
+    assert b"# HELP" in metrics.content
+
+
+def test_readyz_rejects_empty_dataset(monkeypatch):
+    monkeypatch.setattr(serving, "load_frame", lambda: pd.DataFrame())
+    monkeypatch.setattr(serving, "MODEL_FILES", {})
+    with TestClient(serving.app) as client:
+        response = client.get("/readyz")
+    assert response.status_code == 503
+
+
+def test_cors_origins_default_to_localhost_and_support_configuration(monkeypatch):
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    assert serving._cors_origins_from_env() == [
+        "http://localhost",
+        "http://127.0.0.1",
+    ]
+
+    monkeypatch.setenv("CORS_ORIGINS", "https://app.example, https://admin.example")
+    assert serving._cors_origins_from_env() == [
+        "https://app.example",
+        "https://admin.example",
+    ]
+
+
+def test_cors_origins_reject_wildcard(monkeypatch):
+    monkeypatch.setenv("CORS_ORIGINS", "*")
+    with pytest.raises(ValueError, match="explicit origins"):
+        serving._cors_origins_from_env()
+
+
+def test_rate_limit_uses_first_forwarded_ip(client):
+    serving._TOKENS.clear()
+    serving._TOKENS["198.51.100.10"] = (0, time.time())
+
+    response = client.post(
+        "/v1/predict",
+        headers={"x-forwarded-for": "198.51.100.10, 10.0.0.2"},
+        json={"user_id": "u_test", "features": {}},
+    )
+
+    assert response.status_code == 429
+
+
+def test_predict_uses_cached_response(client, monkeypatch):
+    redis_client = Mock()
+    redis_client.get.return_value = json.dumps({
+        "prediction_revenue_above_baseline": 1,
+        "estimated_revenue_usd": 123.45,
+        "model_version": "v1.0.0",
+    })
+    monkeypatch.setattr(serving, "_get_redis_client", lambda: redis_client)
+
+    response = client.post(
+        "/v1/predict",
+        headers={"x-trace-id": "cache-hit"},
+        json={"user_id": "u_test", "features": {}},
+    )
+
+    assert response.status_code == 200
+    response_body = response.json()
+    assert response_body["prediction_revenue_above_baseline"] == 1
+    assert response_body["estimated_revenue_usd"] == 123.45
+    assert response_body["model_version"] == "v1.0.0"
+    assert response_body["trace_id"] == "cache-hit"
+    assert_ist_timestamp(response_body["timestamp"])
+    redis_client.get.assert_called_once()
+    redis_client.set.assert_not_called()
+
+
+def test_predict_caches_inference_on_miss_with_sixty_second_ttl(
+    client, monkeypatch
+):
+    redis_client = Mock()
+    redis_client.get.return_value = None
+    monkeypatch.setattr(serving, "_get_redis_client", lambda: redis_client)
+
+    response = client.post(
+        "/v1/predict",
+        json={"user_id": "u_test", "features": {"feature_purchase_propensity": 0.3}},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["estimated_revenue_usd"] == 1394.0
+    redis_client.set.assert_called_once()
+    assert redis_client.set.call_args.kwargs["ex"] == 60
+    cached_response = json.loads(redis_client.set.call_args.args[1])
+    assert "trace_id" not in cached_response
+    assert "timestamp" not in cached_response
+
+
+def test_predict_falls_back_when_redis_connection_fails(client, monkeypatch):
+    redis_client = Mock()
+    redis_client.get.side_effect = RedisConnectionError("Redis unavailable")
+    monkeypatch.setattr(serving, "_get_redis_client", lambda: redis_client)
+
+    response = client.post(
+        "/v1/predict",
+        json={"user_id": "u_test", "features": {"feature_purchase_propensity": 0.3}},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["estimated_revenue_usd"] == 1394.0
+    redis_client.set.assert_not_called()
+

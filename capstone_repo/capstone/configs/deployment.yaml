@@ -1,0 +1,76 @@
+# Kubernetes Deployment + Service + HPA (K8s=service-discovery, liveness/readiness probes,
+# ConfigMap-driven config, autoscaling, ConfigMap+Secret separation).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: capstone-api
+  namespace: capstone
+  labels:
+    app: capstone-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: capstone-api}
+  template:
+    metadata:
+      labels: {app: capstone-api}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/<YOU>/capstone:1.0.0
+          ports: [{containerPort: 8000}]
+          envFrom:
+            - configMapRef: {name: capstone-config}
+            - secretRef: {name: capstone-secrets}
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8000}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests: {cpu: "200m", memory: "256Mi"}
+            limits:   {cpu: "1",    memory: "1Gi"}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: capstone-api, namespace: capstone}
+spec:
+  type: ClusterIP
+  selector: {app: capstone-api}
+  ports: [{port: 80, targetPort: 8000}]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: capstone-api, namespace: capstone}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: capstone-api}
+  minReplicas: 3
+  maxReplicas: 50
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 70}}
+    - type: Pods
+      pods: {metric: {name: apm_throughput_rps}, target: {type: AverageValue, averageValue: "100"}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: capstone-config, namespace: capstone}
+data:
+  LOG_LEVEL: "INFO"
+  RATE_PER_MIN: "120"
+  CORS_ORIGINS: "https://example.com"
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: capstone-secrets, namespace: capstone}
+type: Opaque
+stringData:
+  DATABASE_URL: "postgresql://capstone:CHANGE_ME@postgres:5432/capstone"
+  REDIS_URL: "redis://redis:6379"
+  KAFKA_BROKERS: "kafka:9092"
