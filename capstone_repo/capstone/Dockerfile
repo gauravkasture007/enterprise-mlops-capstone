@@ -25,5 +25,5 @@ HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
     CMD curl -fsS http://localhost:8000/healthz || exit 1
 
 CMD ["gunicorn", "src.serving.app:app", \
-     "--workers", "4", "--worker-class", "uvicorn.workers.UvicornWorker", \
+     "--workers", "1", "--worker-class", "uvicorn.workers.UvicornWorker", \
      "--bind", "0.0.0.0:8000", "--timeout", "60", "--graceful-timeout", "30"]
