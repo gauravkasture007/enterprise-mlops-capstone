@@ -21,6 +21,7 @@ import pandas as pd
 import redis
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from prometheus_client import (
     CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest,
 )
@@ -96,6 +97,13 @@ app = FastAPI(
     lifespan=lifespan,
     description="Unified serving layer for ML/DL/NLP/CV/LLM/RAG workloads.",
 )
+
+
+@app.get("/", include_in_schema=False)
+@app.get("/dashboard", include_in_schema=False)
+def dashboard():
+    return FileResponse(Path(__file__).parent / "static" / "dashboard.html")
+
 
 def _cors_origins_from_env() -> list[str]:
     configured = os.environ.get(

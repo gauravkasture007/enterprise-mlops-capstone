@@ -16,7 +16,7 @@ services:
       interval: 10s
       retries: 5
     deploy:
-      replicas: 3
+      replicas: 1
     restart: unless-stopped
 
   redis:

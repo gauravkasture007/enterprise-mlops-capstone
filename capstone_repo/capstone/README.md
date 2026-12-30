@@ -27,7 +27,8 @@ Most ML tutorials stop at `model.fit()`. Real-world data-scientists must also kn
 | `tests/` | Unit + property + chaos tests |
 | `Dockerfile`, `docker-compose.yml` | One-line local stack |
 | `Makefile` | `make data | train | serve | test | chaos` |
-| `requirements.txt` | Locked deps |
+| `requirements.txt` | Locked training and notebook dependencies |
+| `requirements-api.txt` | CPU-only dependencies used by the API container |
 | `.github/workflows/ci.yml` | CI: lint → test → build → scan → push |
 | `infra/terraform/` | IaC: AWS stack in 1 `apply` |
 | `LICENSE` | MIT |
@@ -48,7 +49,7 @@ make data
 make train
 
 # 4.  Spin up the local production stack
-docker-compose up --build
+docker compose up -d --build
 # API  → http://localhost:8000
 # UI   → http://localhost:3000
 # Graf → http://localhost:3001
@@ -56,6 +57,11 @@ docker-compose up --build
 # 5.  Run the test + chaos suite
 make test
 ```
+
+The API container installs only its serving dependencies from
+`requirements-api.txt`; the full `requirements.txt` remains available for
+training and notebooks. This keeps optional CUDA-dependent ML packages out of
+the Docker API image.
 
 ---
 

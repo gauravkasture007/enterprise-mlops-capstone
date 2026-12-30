@@ -67,6 +67,16 @@ def test_healthz_readyz_predict_and_metrics(client):
     assert b"# HELP" in metrics.content
 
 
+def test_dashboard_is_served_from_root_and_dashboard_route(client):
+    for path in ("/", "/dashboard"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert "text/html" in response.headers["content-type"]
+        assert "Your serving overview" in response.text
+        assert "/v1/dataset/summary" in response.text
+        assert "/v1/predict" in response.text
+
+
 def test_readyz_rejects_empty_dataset(monkeypatch):
     monkeypatch.setattr(serving, "load_frame", lambda: pd.DataFrame())
     monkeypatch.setattr(serving, "MODEL_FILES", {})

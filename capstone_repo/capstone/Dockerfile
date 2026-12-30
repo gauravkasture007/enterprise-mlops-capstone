@@ -11,9 +11,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-COPY requirements.txt .
+COPY requirements-api.txt .
 RUN python -m pip install --no-cache-dir --upgrade pip \
-    && python -m pip install --no-cache-dir --no-input -r requirements.txt
+    && python -m pip install --no-cache-dir --no-input -r requirements-api.txt
 
 COPY src ./src
 COPY data  ./data
