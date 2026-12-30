@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import time
+from itertools import product
 from datetime import datetime, timedelta
 from unittest.mock import Mock
 
@@ -177,6 +178,76 @@ def test_dataset_analysis_links_dimensions_and_applies_filters(client):
         "/v1/dataset/analysis",
         params={"group_by": "task", "split_by": "task"},
     ).status_code == 422
+
+
+def test_dataset_analysis_all_filter_and_group_split_combinations(client):
+    dimensions = {
+        "region": ["us-east", "eu-west"],
+        "model": ["xgboost", "random_forest"],
+        "task": ["classification", "regression"],
+        "language": ["en", "fr"],
+    }
+    serving._DATA["raw"] = pd.DataFrame(
+        [
+            dict(zip(dimensions, values))
+            for values in product(*dimensions.values())
+        ]
+    )
+    group_split_pairs = [
+        (group_by, split_by)
+        for group_by in dimensions
+        for split_by in ("none", *(key for key in dimensions if key != group_by))
+    ]
+    filter_options = [
+        ("all", *values) for values in dimensions.values()
+    ]
+    checked = 0
+
+    for selected_values in product(*filter_options):
+        filters = {
+            key: value
+            for key, value in zip(dimensions, selected_values)
+            if value != "all"
+        }
+        filtered = serving._DATA["raw"]
+        for column, value in filters.items():
+            filtered = filtered[filtered[column] == value]
+
+        for group_by, split_by in group_split_pairs:
+            response = client.get(
+                "/v1/dataset/analysis",
+                params={
+                    **filters,
+                    "group_by": group_by,
+                    "split_by": split_by,
+                },
+            )
+            assert response.status_code == 200, (filters, group_by, split_by)
+            result = response.json()
+            assert result["rows"] == len(filtered), (filters, group_by, split_by)
+            assert result["filters"] == filters
+
+            expected = {}
+            group_columns = [group_by]
+            if split_by != "none":
+                group_columns.append(split_by)
+            for keys, count in filtered.groupby(
+                group_columns, sort=True, observed=True
+            ).size().items():
+                key_values = keys if isinstance(keys, tuple) else (keys,)
+                category = str(key_values[0])
+                series = "Records" if split_by == "none" else str(key_values[1])
+                expected.setdefault(category, {})[series] = int(count)
+
+            actual = {
+                row["category"]: row["values"]
+                for row in result["results"]
+            }
+            assert actual == expected, (filters, group_by, split_by)
+            assert sum(row["total"] for row in result["results"]) == len(filtered)
+            checked += 1
+
+    assert checked == 1296
 
 
 def test_readyz_rejects_empty_dataset(monkeypatch):
