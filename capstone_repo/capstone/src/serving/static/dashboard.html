@@ -102,6 +102,55 @@
     .bar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #12a987, #5884ed); transition: width .45s ease; }
     .bar-value { color: #26364c; text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; }
     .empty { color: var(--muted); padding: 18px 0; font-size: 12px; }
+    .region-explorer { margin-bottom: 18px; }
+    .analysis-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    select {
+      width: 100%; min-height: 40px; padding: 9px 34px 9px 11px; color: var(--text);
+      border: 1px solid #d6deea; border-radius: 8px; background-color: #fff;
+    }
+    select:focus { border-color: #4169d8; outline: 3px solid #4169d826; }
+    .analysis-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: stretch; }
+    .analysis-stat { padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-soft); }
+    .analysis-stat span { display: block; color: var(--muted); font-size: 10px; }
+    .analysis-stat strong { display: block; margin-top: 3px; color: var(--text); font-size: 17px; font-variant-numeric: tabular-nums; }
+    .download {
+      align-self: stretch; padding: 0 13px; border: 1px solid #cbd6e4; border-radius: 9px;
+      color: #26364c; background: #fff; cursor: pointer; font-size: 11px; font-weight: 650;
+    }
+    .download:hover { background: #f7f9fc; border-color: #9aacc4; }
+    .analysis-caption { margin: 15px 0 9px; color: var(--muted); font-size: 11px; }
+    .analysis-chart { min-height: 150px; }
+    .analysis-bars { display: grid; gap: 10px; max-height: 390px; overflow: auto; padding: 2px 6px 2px 0; }
+    .analysis-bar-row { display: grid; grid-template-columns: minmax(100px, 170px) minmax(80px, 1fr) 88px; align-items: center; gap: 12px; }
+    .analysis-bar-name { overflow: hidden; color: #42536a; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .analysis-bar-track { display: flex; height: 11px; overflow: hidden; border-radius: 8px; background: #e9eef5; }
+    .analysis-bar-fill { height: 100%; min-width: 2px; border-radius: inherit; background: linear-gradient(90deg, #12a987, #5884ed); }
+    .analysis-bar-count { color: #26364c; text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .analysis-columns { display: flex; align-items: stretch; gap: 12px; height: 275px; overflow-x: auto; padding: 8px 4px 0; }
+    .analysis-column { display: grid; flex: 1 0 58px; grid-template-rows: 1fr auto; min-width: 0; max-width: 120px; text-align: center; }
+    .analysis-column-track { display: flex; height: 220px; align-items: end; justify-content: center; }
+    .analysis-column-stack { display: flex; width: min(72%, 42px); min-height: 3px; flex-direction: column-reverse; overflow: hidden; border-radius: 6px 6px 2px 2px; }
+    .analysis-column-fill { min-height: 2px; }
+    .analysis-column-meta { display: grid; gap: 2px; padding-top: 5px; }
+    .analysis-column-count { color: #26364c; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .analysis-column-name { overflow: hidden; color: #68788d; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .analysis-donut-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 24px; }
+    .analysis-donut { display: grid; position: relative; width: 220px; aspect-ratio: 1; place-items: center; border-radius: 50%; }
+    .analysis-donut::after { position: absolute; inset: 25%; border-radius: 50%; background: #fff; content: ""; }
+    .analysis-donut-center { z-index: 1; color: var(--muted); text-align: center; font-size: 10px; }
+    .analysis-donut-center strong { display: block; color: var(--text); font-size: 19px; }
+    .analysis-legend { display: grid; gap: 7px; max-height: 280px; overflow: auto; }
+    .analysis-legend-item { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 11px; }
+    .analysis-swatch { width: 9px; height: 9px; border-radius: 3px; }
+    .analysis-legend-name { overflow: hidden; color: #42536a; text-overflow: ellipsis; white-space: nowrap; }
+    .analysis-legend-count { color: #26364c; font-variant-numeric: tabular-nums; }
+    .analysis-chart-legend { display: flex; flex-wrap: wrap; gap: 8px 15px; margin: 12px 0 2px; }
+    .analysis-chart-legend .analysis-legend-item { grid-template-columns: 10px auto; }
+    .analysis-table-wrap { max-height: 380px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .analysis-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .analysis-table th, .analysis-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    .analysis-table th { position: sticky; top: 0; color: #52637a; background: #f7f9fc; font-weight: 650; }
+    .analysis-table td:last-child, .analysis-table th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
     .lower-grid { grid-template-columns: minmax(0, 1.1fr) minmax(290px, .9fr); }
     .prediction-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .field { display: grid; gap: 6px; }
@@ -136,6 +185,7 @@
     @media (max-width: 1000px) {
       .metrics-grid { grid-template-columns: repeat(2, 1fr); }
       .section-grid, .lower-grid { grid-template-columns: 1fr; }
+      .analysis-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 650px) {
       .layout { grid-template-columns: 1fr; }
@@ -149,6 +199,12 @@
       .metric { min-height: 116px; padding: 15px; }
       .metric-value { font-size: 25px; }
       .panel { padding: 16px; }
+      .analysis-controls { grid-template-columns: 1fr; }
+      .analysis-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .download { min-height: 40px; }
+      .analysis-donut-layout { grid-template-columns: 1fr; justify-items: center; }
+      .analysis-legend { width: 100%; }
+      .analysis-bar-row { grid-template-columns: minmax(78px, 110px) minmax(40px, 1fr) 66px; gap: 8px; }
       footer { gap: 12px; flex-direction: column; }
     }
   </style>
@@ -164,6 +220,7 @@
       <nav aria-label="Dashboard navigation">
         <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span>Overview</a>
         <a class="nav-link" href="#data"><span class="nav-icon">◫</span>Dataset insights</a>
+        <a class="nav-link" href="#region-explorer"><span class="nav-icon">⌕</span>Region explorer</a>
         <a class="nav-link" href="#predict"><span class="nav-icon">⌁</span>Try a prediction</a>
       </nav>
       <div class="sidebar-bottom">
@@ -203,6 +260,35 @@
           <div class="panel-heading"><div><h2>Model mix</h2><p class="panel-subtitle">Records associated with each model</p></div><span class="mini-tag">Dataset</span></div>
           <div class="bars" id="model-bars"><div class="empty">Loading dataset summary…</div></div>
         </article>
+      </section>
+      <section class="card panel region-explorer" id="region-explorer" aria-labelledby="region-explorer-title">
+        <div class="panel-heading">
+          <div><h2 id="region-explorer-title">Linked data explorer</h2><p class="panel-subtitle">Filter any dataset dimension, then compare how categories relate across regions, models, tasks, and languages.</p></div>
+          <span class="mini-tag">Analysis tools</span>
+        </div>
+        <div class="analysis-controls">
+          <div class="field"><label for="analysis-region">Filter region</label><select id="analysis-region"><option value="all">All regions</option></select></div>
+          <div class="field"><label for="analysis-model">Filter model</label><select id="analysis-model"><option value="all">All models</option></select></div>
+          <div class="field"><label for="analysis-task">Filter task</label><select id="analysis-task"><option value="all">All tasks</option></select></div>
+          <div class="field"><label for="analysis-language">Filter language</label><select id="analysis-language"><option value="all">All languages</option></select></div>
+          <div class="field"><label for="analysis-group-by">Group by</label><select id="analysis-group-by">
+            <option value="region">Region</option><option value="model">Model</option><option value="task">Task</option><option value="language">Language</option>
+          </select></div>
+          <div class="field"><label for="analysis-split-by">Split by</label><select id="analysis-split-by">
+            <option value="none">No split</option><option value="region">Region</option><option value="model">Model</option><option value="task">Task</option><option value="language">Language</option>
+          </select></div>
+          <div class="field"><label for="analysis-visualization">Visualization</label><select id="analysis-visualization">
+            <option value="bar">Bars</option><option value="column">Stacked columns</option><option value="donut">Doughnut</option><option value="table">Data table</option>
+          </select></div>
+        </div>
+        <div class="analysis-stats" aria-label="Filtered dataset summary">
+          <div class="analysis-stat"><span>Records in scope</span><strong id="analysis-records">—</strong></div>
+          <div class="analysis-stat"><span>Share of dataset</span><strong id="analysis-share">—</strong></div>
+          <div class="analysis-stat"><span>Categories</span><strong id="analysis-category-count">—</strong></div>
+          <button id="analysis-export" class="download" type="button">Download CSV</button>
+        </div>
+        <p id="analysis-caption" class="analysis-caption" aria-live="polite">Loading linked analysis…</p>
+        <div id="analysis-chart" class="analysis-chart" aria-live="polite"><div class="empty">Loading linked data…</div></div>
       </section>
       <section class="grid lower-grid" id="predict">
         <article class="card panel">
@@ -270,6 +356,323 @@
       }
     }
 
+    let analysisSummary = null;
+    let analysisData = null;
+    let analysisRequest = 0;
+    const analysisDimensions = [
+      { key: "region", plural: "regions", label: "Region", allLabel: "All regions" },
+      { key: "model", plural: "models", label: "Model", allLabel: "All models" },
+      { key: "task", plural: "tasks", label: "Task", allLabel: "All tasks" },
+      { key: "language", plural: "languages", label: "Language", allLabel: "All languages" },
+    ];
+    const analysisColors = ["#087f68", "#4169d8", "#bd6b16", "#8057b7", "#d34f67", "#1689a8", "#72952e", "#c05e9a", "#60758e"];
+
+    function populateAnalysisFilters(summary) {
+      if (!summary) return;
+      for (const dimension of analysisDimensions) {
+        const select = el(`analysis-${dimension.key}`);
+        const selected = select.value || "all";
+        const values = Object.keys(summary[dimension.plural] || {}).sort();
+        select.replaceChildren(new Option(dimension.allLabel, "all"));
+        for (const value of values) select.append(new Option(value, value));
+        select.value = values.includes(selected) ? selected : "all";
+      }
+      updateSplitOptions();
+    }
+
+    function updateSplitOptions() {
+      const groupBy = el("analysis-group-by").value;
+      const splitBy = el("analysis-split-by");
+      for (const option of splitBy.options) {
+        option.disabled = option.value !== "none" && option.value === groupBy;
+      }
+      if (splitBy.value === groupBy) splitBy.value = "none";
+    }
+
+    function selectedAnalysisFilters() {
+      return Object.fromEntries(analysisDimensions
+        .map(({ key }) => [key, el(`analysis-${key}`).value])
+        .filter(([, value]) => value !== "all"));
+    }
+
+    function seriesNames(data) {
+      return [...new Set(data.results.flatMap((row) => Object.keys(row.values)))].sort();
+    }
+
+    function appendAnalysisLegend(container, data) {
+      if (data.split_by === "none") return;
+      const legend = document.createElement("div");
+      legend.className = "analysis-chart-legend";
+      for (const [index, name] of seriesNames(data).entries()) {
+        const item = document.createElement("div");
+        item.className = "analysis-legend-item";
+        const swatch = document.createElement("span");
+        swatch.className = "analysis-swatch";
+        swatch.style.background = analysisColors[index % analysisColors.length];
+        const label = document.createElement("span");
+        label.className = "analysis-legend-name";
+        label.textContent = name;
+        item.append(swatch, label);
+        legend.append(item);
+      }
+      container.append(legend);
+    }
+
+    function renderAnalysisBars(container, data) {
+      const max = Math.max(...data.results.map((row) => row.total), 1);
+      const allSeries = seriesNames(data);
+      const bars = document.createElement("div");
+      bars.className = "analysis-bars";
+      for (const rowData of data.results) {
+        const row = document.createElement("div");
+        row.className = "analysis-bar-row";
+        const name = document.createElement("div");
+        name.className = "analysis-bar-name";
+        name.textContent = rowData.category;
+        const track = document.createElement("div");
+        track.className = "analysis-bar-track";
+        track.setAttribute("role", "img");
+        track.setAttribute("aria-label", `${rowData.category}: ${numberFormat.format(rowData.total)} records`);
+        for (const [series, value] of Object.entries(rowData.values)) {
+          const index = allSeries.indexOf(series);
+          const fill = document.createElement("div");
+          fill.className = "analysis-bar-fill";
+          fill.style.width = `${value / max * 100}%`;
+          fill.style.background = analysisColors[index % analysisColors.length];
+          fill.title = `${series}: ${numberFormat.format(value)}`;
+          track.append(fill);
+        }
+        const count = document.createElement("div");
+        count.className = "analysis-bar-count";
+        count.textContent = `${numberFormat.format(rowData.total)} · ${data.rows ? (rowData.total / data.rows * 100).toFixed(1) : "0.0"}%`;
+        row.append(name, track, count);
+        bars.append(row);
+      }
+      container.append(bars);
+      appendAnalysisLegend(container, data);
+    }
+
+    function renderAnalysisColumns(container, data) {
+      const max = Math.max(...data.results.map((row) => row.total), 1);
+      const allSeries = seriesNames(data);
+      const columns = document.createElement("div");
+      columns.className = "analysis-columns";
+      for (const rowData of data.results) {
+        const column = document.createElement("div");
+        column.className = "analysis-column";
+        const track = document.createElement("div");
+        track.className = "analysis-column-track";
+        track.setAttribute("role", "img");
+        track.setAttribute("aria-label", `${rowData.category}: ${numberFormat.format(rowData.total)} records`);
+        const stack = document.createElement("div");
+        stack.className = "analysis-column-stack";
+        stack.style.height = `${Math.max(2, rowData.total / max * 100)}%`;
+        for (const [series, value] of Object.entries(rowData.values)) {
+          const index = allSeries.indexOf(series);
+          const segment = document.createElement("div");
+          segment.className = "analysis-column-fill";
+          segment.style.flex = `${value} 1 0%`;
+          segment.style.background = analysisColors[index % analysisColors.length];
+          segment.title = `${series}: ${numberFormat.format(value)}`;
+          stack.append(segment);
+        }
+        track.append(stack);
+        const meta = document.createElement("div");
+        meta.className = "analysis-column-meta";
+        const count = document.createElement("div");
+        count.className = "analysis-column-count";
+        count.textContent = numberFormat.format(rowData.total);
+        const name = document.createElement("div");
+        name.className = "analysis-column-name";
+        name.textContent = rowData.category;
+        name.title = rowData.category;
+        meta.append(count, name);
+        column.append(track, meta);
+        columns.append(column);
+      }
+      container.append(columns);
+      appendAnalysisLegend(container, data);
+    }
+
+    function renderAnalysisDonut(container, data) {
+      const pairs = data.results.flatMap((row) =>
+        Object.entries(row.values).map(([series, value]) => [
+          data.split_by === "none" ? row.category : `${row.category} · ${series}`,
+          value,
+        ])
+      ).sort((a, b) => b[1] - a[1]);
+      const visible = pairs.slice(0, 8);
+      const otherTotal = pairs.slice(8).reduce((sum, [, value]) => sum + value, 0);
+      if (otherTotal > 0) visible.push(["Other", otherTotal]);
+      const total = visible.reduce((sum, [, value]) => sum + value, 0);
+      let end = 0;
+      const stops = visible.map(([, value], index) => {
+        const start = end;
+        end += value / total * 100;
+        return `${analysisColors[index % analysisColors.length]} ${start}% ${end}%`;
+      });
+      const layout = document.createElement("div");
+      layout.className = "analysis-donut-layout";
+      const donut = document.createElement("div");
+      donut.className = "analysis-donut";
+      donut.setAttribute("role", "img");
+      donut.setAttribute("aria-label", `Distribution of ${numberFormat.format(total)} records`);
+      donut.style.background = `conic-gradient(${stops.join(", ")})`;
+      const center = document.createElement("div");
+      center.className = "analysis-donut-center";
+      center.textContent = "Records";
+      const totalLabel = document.createElement("strong");
+      totalLabel.textContent = numberFormat.format(total);
+      center.append(totalLabel);
+      donut.append(center);
+      const legend = document.createElement("div");
+      legend.className = "analysis-legend";
+      for (const [index, [label, value]] of visible.entries()) {
+        const item = document.createElement("div");
+        item.className = "analysis-legend-item";
+        const swatch = document.createElement("span");
+        swatch.className = "analysis-swatch";
+        swatch.style.background = analysisColors[index % analysisColors.length];
+        const name = document.createElement("span");
+        name.className = "analysis-legend-name";
+        name.textContent = label;
+        const count = document.createElement("span");
+        count.className = "analysis-legend-count";
+        count.textContent = numberFormat.format(value);
+        item.append(swatch, name, count);
+        legend.append(item);
+      }
+      layout.append(donut, legend);
+      container.append(layout);
+    }
+
+    function renderAnalysisTable(container, data) {
+      const wrap = document.createElement("div");
+      wrap.className = "analysis-table-wrap";
+      const table = document.createElement("table");
+      table.className = "analysis-table";
+      const head = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      for (const label of ["Group", "Split", "Records", "Share"]) {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = label;
+        headerRow.append(cell);
+      }
+      head.append(headerRow);
+      const body = document.createElement("tbody");
+      for (const group of data.results) {
+        for (const [series, value] of Object.entries(group.values)) {
+          const row = document.createElement("tr");
+          for (const cellText of [
+            group.category,
+            data.split_by === "none" ? "—" : series,
+            numberFormat.format(value),
+            `${data.rows ? (value / data.rows * 100).toFixed(1) : "0.0"}%`,
+          ]) {
+            const cell = document.createElement("td");
+            cell.textContent = cellText;
+            row.append(cell);
+          }
+          body.append(row);
+        }
+      }
+      table.append(head, body);
+      wrap.append(table);
+      container.append(wrap);
+    }
+
+    function renderLinkedAnalysis() {
+      if (!analysisData) return;
+      const dimensionLabels = { region: "Region", model: "Model", task: "Task", language: "Language" };
+      const selectedFilters = selectedAnalysisFilters();
+      const filterSummary = Object.entries(selectedFilters)
+        .map(([key, value]) => `${dimensionLabels[key]}: ${value}`).join(" · ") || "All data";
+      const groupedBy = dimensionLabels[analysisData.group_by];
+      const splitBy = analysisData.split_by === "none" ? "" : ` · split by ${dimensionLabels[analysisData.split_by]}`;
+      el("analysis-records").textContent = numberFormat.format(analysisData.rows);
+      el("analysis-share").textContent = `${analysisData.total_rows ? (analysisData.rows / analysisData.total_rows * 100).toFixed(1) : "0.0"}%`;
+      el("analysis-category-count").textContent = numberFormat.format(analysisData.results.length);
+      el("analysis-caption").textContent = `${filterSummary} · grouped by ${groupedBy}${splitBy}`;
+      el("analysis-export").disabled = analysisData.results.length === 0;
+      const chart = el("analysis-chart");
+      chart.replaceChildren();
+      if (!analysisData.results.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No records match these filters. Clear or change a filter to see data.";
+        chart.append(empty);
+        return;
+      }
+      const visualization = el("analysis-visualization").value;
+      if (visualization === "column") renderAnalysisColumns(chart, analysisData);
+      else if (visualization === "donut") renderAnalysisDonut(chart, analysisData);
+      else if (visualization === "table") renderAnalysisTable(chart, analysisData);
+      else renderAnalysisBars(chart, analysisData);
+    }
+
+    async function refreshLinkedAnalysis() {
+      if (!analysisSummary) return;
+      const requestId = ++analysisRequest;
+      updateSplitOptions();
+      const query = new URLSearchParams({
+        group_by: el("analysis-group-by").value,
+        split_by: el("analysis-split-by").value,
+        ...selectedAnalysisFilters(),
+      });
+      el("analysis-caption").textContent = "Updating linked analysis…";
+      try {
+        const data = await getJson(`/v1/dataset/analysis?${query}`);
+        if (requestId !== analysisRequest) return;
+        analysisData = data;
+        renderLinkedAnalysis();
+      } catch (error) {
+        if (requestId !== analysisRequest) return;
+        analysisData = null;
+        el("analysis-records").textContent = "—";
+        el("analysis-share").textContent = "—";
+        el("analysis-category-count").textContent = "—";
+        el("analysis-caption").textContent = error.message;
+        const chart = el("analysis-chart");
+        chart.replaceChildren();
+        const errorMessage = document.createElement("div");
+        errorMessage.className = "empty";
+        errorMessage.textContent = "Analysis could not be loaded. Change the filters or try again.";
+        chart.append(errorMessage);
+      }
+    }
+
+    function exportLinkedAnalysis() {
+      if (!analysisData) return;
+      const rows = [
+        ["filters", JSON.stringify(selectedAnalysisFilters())],
+        ["group_by", analysisData.group_by],
+        ["split_by", analysisData.split_by],
+        [],
+        ["group", "split", "records", "share_percent"],
+      ];
+      for (const group of analysisData.results) {
+        for (const [series, value] of Object.entries(group.values)) {
+          rows.push([
+            group.category,
+            analysisData.split_by === "none" ? "" : series,
+            value,
+            analysisData.rows ? (value / analysisData.rows * 100).toFixed(1) : "0.0",
+          ]);
+        }
+      }
+      const csv = rows.map((row) => row.map((cell) =>
+        `"${String(cell ?? "").replace(/"/g, '""')}"`
+      ).join(",")).join("\r\n");
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      const filters = selectedAnalysisFilters();
+      link.href = url;
+      link.download = `capstone-analysis-${filters.region || "all-regions"}.csv`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     async function refreshDashboard() {
       const dot = el("status-dot");
       try {
@@ -292,6 +695,9 @@
         el("cache-hits").textContent = numberFormat.format(cacheHits);
         renderBars(el("region-bars"), summary.regions, "No region data available");
         renderBars(el("model-bars"), summary.models, "No model data available");
+        analysisSummary = summary;
+        populateAnalysisFilters(summary);
+        refreshLinkedAnalysis();
         el("service-status").textContent = "Service healthy";
         dot.style.background = "var(--mint)";
         dot.style.boxShadow = "0 0 10px #55e0b280";
@@ -308,6 +714,13 @@
     }
 
     el("refresh").addEventListener("click", refreshDashboard);
+    for (const { key } of analysisDimensions) {
+      el(`analysis-${key}`).addEventListener("change", refreshLinkedAnalysis);
+    }
+    el("analysis-group-by").addEventListener("change", refreshLinkedAnalysis);
+    el("analysis-split-by").addEventListener("change", refreshLinkedAnalysis);
+    el("analysis-visualization").addEventListener("change", renderLinkedAnalysis);
+    el("analysis-export").addEventListener("click", exportLinkedAnalysis);
     el("prediction-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       const button = el("predict-button");

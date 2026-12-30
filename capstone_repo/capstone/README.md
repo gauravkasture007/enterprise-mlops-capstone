@@ -51,7 +51,7 @@ make train
 # 4.  Spin up the local production stack
 docker compose up -d --build
 # API  → http://localhost:8000
-# UI   → http://localhost:3000
+# UI   → http://localhost:8000/dashboard
 # Graf → http://localhost:3001
 
 # 5.  Run the test + chaos suite
@@ -62,6 +62,10 @@ The API container installs only its serving dependencies from
 `requirements-api.txt`; the full `requirements.txt` remains available for
 training and notebooks. This keeps optional CUDA-dependent ML packages out of
 the Docker API image.
+
+The dashboard's linked data explorer filters by region, model, task, and
+language. Group and split the filtered records, switch between bar, column,
+doughnut, or table views, and export the current analysis as CSV.
 
 ---
 

@@ -74,7 +74,109 @@ def test_dashboard_is_served_from_root_and_dashboard_route(client):
         assert "text/html" in response.headers["content-type"]
         assert "Your serving overview" in response.text
         assert "/v1/dataset/summary" in response.text
+        assert "/v1/dataset/analysis" in response.text
         assert "/v1/predict" in response.text
+
+
+def test_dataset_summary_includes_region_breakdowns(client):
+    serving._DATA["raw"] = pd.DataFrame({
+        "region": ["us-east", "us-east", "ap-south"],
+        "model": ["xgboost", "random_forest", "xgboost"],
+        "task": ["classification", "classification", "regression"],
+        "language": ["en", "en", "hi"],
+    })
+
+    response = client.get("/v1/dataset/summary")
+
+    assert response.status_code == 200
+    summary = response.json()
+    assert summary["rows"] == 3
+    assert summary["by_region"] == {
+        "ap-south": {
+            "records": 1,
+            "models": {"xgboost": 1},
+            "tasks": {"regression": 1},
+            "languages": {"hi": 1},
+        },
+        "us-east": {
+            "records": 2,
+            "models": {"xgboost": 1, "random_forest": 1},
+            "tasks": {"classification": 2},
+            "languages": {"en": 2},
+        },
+    }
+
+
+def test_dataset_analysis_links_dimensions_and_applies_filters(client):
+    serving._DATA["raw"] = pd.DataFrame({
+        "region": ["us-east", "us-east", "us-east", "ap-south", "ap-south"],
+        "model": ["xgboost", "xgboost", "random_forest", "xgboost", "random_forest"],
+        "task": ["classification", "regression", "classification", "regression", "classification"],
+        "language": ["en", "fr", "en", "hi", "hi"],
+    })
+
+    response = client.get(
+        "/v1/dataset/analysis",
+        params={
+            "region": "us-east",
+            "group_by": "task",
+            "split_by": "model",
+        },
+    )
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["total_rows"] == 5
+    assert result["rows"] == 3
+    assert result["filters"] == {"region": "us-east"}
+    assert result["group_by"] == "task"
+    assert result["split_by"] == "model"
+    assert {
+        row["category"]: row["values"]
+        for row in result["results"]
+    } == {
+        "classification": {"random_forest": 1, "xgboost": 1},
+        "regression": {"xgboost": 1},
+    }
+    assert sum(row["total"] for row in result["results"]) == result["rows"]
+
+    fully_filtered = client.get(
+        "/v1/dataset/analysis",
+        params={
+            "region": "us-east",
+            "model": "xgboost",
+            "task": "classification",
+            "language": "en",
+            "group_by": "region",
+            "split_by": "task",
+        },
+    )
+    assert fully_filtered.status_code == 200
+    assert fully_filtered.json()["rows"] == 1
+    assert fully_filtered.json()["results"] == [
+        {
+            "category": "us-east",
+            "values": {"classification": 1},
+            "total": 1,
+        }
+    ]
+
+    filtered = client.get(
+        "/v1/dataset/analysis",
+        params={"region": "ap-south", "group_by": "language"},
+    )
+    assert filtered.status_code == 200
+    assert filtered.json()["results"] == [
+        {"category": "hi", "values": {"Records": 2}, "total": 2}
+    ]
+
+    assert client.get(
+        "/v1/dataset/analysis", params={"region": "moon-base"}
+    ).status_code == 422
+    assert client.get(
+        "/v1/dataset/analysis",
+        params={"group_by": "task", "split_by": "task"},
+    ).status_code == 422
 
 
 def test_readyz_rejects_empty_dataset(monkeypatch):

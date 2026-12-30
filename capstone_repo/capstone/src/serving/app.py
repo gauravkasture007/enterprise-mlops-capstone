@@ -14,7 +14,7 @@ import uuid
 from contextlib import asynccontextmanager
 from hashlib import sha256
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Literal
 
 import joblib
 import pandas as pd
@@ -283,6 +283,15 @@ def dataset_summary():
     df = _DATA.get("raw")
     if df is None:
         raise HTTPException(503, "dataset not loaded")
+    by_region = {
+        str(region): {
+            "records": int(len(region_frame)),
+            "models": region_frame["model"].value_counts().to_dict(),
+            "tasks": region_frame["task"].value_counts().to_dict(),
+            "languages": region_frame["language"].value_counts().to_dict(),
+        }
+        for region, region_frame in df.groupby("region", sort=True)
+    }
     return {
         "rows": int(len(df)),
         "cols": int(len(df.columns)),
@@ -290,4 +299,70 @@ def dataset_summary():
         "languages": df["language"].value_counts().to_dict(),
         "tasks": df["task"].value_counts().to_dict(),
         "models": df["model"].value_counts().to_dict(),
+        "by_region": by_region,
+    }
+
+
+@app.get("/v1/dataset/analysis", tags=["data"])
+def dataset_analysis(
+    region: str | None = None,
+    model: str | None = None,
+    task: str | None = None,
+    language: str | None = None,
+    group_by: Literal["region", "model", "task", "language"] = "region",
+    split_by: Literal["none", "region", "model", "task", "language"] = "none",
+):
+    df = _DATA.get("raw")
+    if df is None:
+        raise HTTPException(503, "dataset not loaded")
+    if split_by == group_by:
+        raise HTTPException(422, "group_by and split_by must be different")
+
+    filters = {
+        "region": region,
+        "model": model,
+        "task": task,
+        "language": language,
+    }
+    filtered = df
+    for column, value in filters.items():
+        if value is None:
+            continue
+        if value not in set(df[column].astype(str)):
+            raise HTTPException(422, f"Unknown {column}: {value}")
+        filtered = filtered[filtered[column].astype(str) == value]
+
+    group_columns = [group_by]
+    if split_by != "none":
+        group_columns.append(split_by)
+    grouped = (
+        filtered.groupby(group_columns, sort=True, dropna=False, observed=True)
+        .size()
+    )
+    buckets: Dict[str, Dict[str, int]] = {}
+    for keys, raw_count in grouped.items():
+        key_values = keys if isinstance(keys, tuple) else (keys,)
+        category = "(missing)" if pd.isna(key_values[0]) else str(key_values[0])
+        series = (
+            "Records" if split_by == "none"
+            else "(missing)" if pd.isna(key_values[1])
+            else str(key_values[1])
+        )
+        buckets.setdefault(category, {})[series] = int(raw_count)
+
+    results = [
+        {
+            "category": category,
+            "values": values,
+            "total": sum(values.values()),
+        }
+        for category, values in buckets.items()
+    ]
+    return {
+        "total_rows": int(len(df)),
+        "rows": int(len(filtered)),
+        "filters": {key: value for key, value in filters.items() if value is not None},
+        "group_by": group_by,
+        "split_by": split_by,
+        "results": results,
     }
